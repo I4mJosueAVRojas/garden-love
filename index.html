@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Jardín de Tulipanes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Quicksand', sans-serif;
+        background: #AEE1F5;
+    }
+
+    /* ---------- CIELO FIJO (siempre visible, aunque el jardín crezca y haya scroll) ---------- */
+    .fondo-cielo {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        background: linear-gradient(180deg, #A9DDF3 0%, #CDEAD9 42%, #FCEAE1 72%, #F7D9BE 100%);
+    }
+
+    /* ---------- ESCENA (contenido que sí hace scroll) ---------- */
+    .escena {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        padding-bottom: -20px;
+    }
+
+    /* Sol */
+    .sol {
+        position: absolute;
+        top: 48px;
+        right: 8%;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #FFF6D6, #FFD966 55%, #FDBB4B 100%);
+        box-shadow: 0 0 55px 18px rgba(255, 209, 102, 0.55);
+        animation: brillar 6s ease-in-out infinite;
+        z-index: 1;
+    }
+    @keyframes brillar {
+        0%, 100% { box-shadow: 0 0 55px 18px rgba(255, 209, 102, 0.5); }
+        50% { box-shadow: 0 0 75px 26px rgba(255, 209, 102, 0.7); }
+    }
+
+    /* Nubes */
+    .nube {
+        position: absolute;
+        background: #ffffff;
+        border-radius: 40px;
+        opacity: 0.9;
+        z-index: 1;
+    }
+    .nube::before, .nube::after {
+        content: '';
+        position: absolute;
+        background: #ffffff;
+        border-radius: 50%;
+    }
+    .nube1 { top: 70px; left: 6%; width: 84px; height: 30px; animation: flotar1 34s ease-in-out infinite alternate; }
+    .nube1::before { width: 44px; height: 44px; top: -22px; left: 8px; }
+    .nube1::after  { width: 36px; height: 36px; top: -16px; left: 42px; }
+
+    .nube2 { top: 40px; left: 32%; width: 60px; height: 22px; animation: flotar2 26s ease-in-out infinite alternate; opacity: 0.75; }
+    .nube2::before { width: 32px; height: 32px; top: -16px; left: 4px; }
+    .nube2::after  { width: 26px; height: 26px; top: -12px; left: 28px; }
+
+    .nube3 { top: 110px; right: 20%; width: 70px; height: 26px; animation: flotar1 30s ease-in-out infinite alternate-reverse; opacity: 0.8; }
+    .nube3::before { width: 36px; height: 36px; top: -18px; left: 6px; }
+    .nube3::after  { width: 30px; height: 30px; top: -14px; left: 34px; }
+
+    @keyframes flotar1 { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+    @keyframes flotar2 { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+
+    /* Colinas lejanas */
+    .colinas {
+        position: absolute;
+        bottom: 60px;
+        left: 0;
+        width: 100%;
+        height: 120px;
+        z-index: 1;
+        opacity: 0.55;
+        filter: blur(0.5px);
+    }
+
+    /* Mariposas */
+    .mariposa {
+        position: absolute;
+        font-size: 22px;
+        z-index: 3;
+        animation: revolotear 9s ease-in-out infinite;
+        filter: drop-shadow(0 2px 2px rgba(0,0,0,0.15));
+    }
+    .mariposa1 { top: 34%; left: 12%; animation-delay: 0s; }
+    .mariposa2 { top: 44%; right: 14%; animation-delay: 2.5s; animation-duration: 11s; }
+    @keyframes revolotear {
+        0%   { transform: translate(0,0) rotate(0deg); }
+        25%  { transform: translate(14px,-16px) rotate(8deg); }
+        50%  { transform: translate(-6px,-28px) rotate(-6deg); }
+        75%  { transform: translate(-18px,-8px) rotate(4deg); }
+        100% { transform: translate(0,0) rotate(0deg); }
+    }
+
+    /* ---------- SUELO ---------- */
+    .suelo {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 60px; /* Incrementado para empujar visualmente la tierra hacia abajo */
+        background: linear-gradient(180deg, #8BC97C 0%, #66A852 55%, #4E8A3E 100%);
+        box-shadow: inset 0 8px 12px -8px rgba(0,0,0,0.2);
+        border-bottom: 10px solid #6B4423;
+        margin-top: 40px; /* Baja la franja de tierra para dar espacio al jarrón y letrero */
+    }
+
+    /* ---------- RAMO EN JARRÓN ---------- */
+    .ramo-wrap {
+        position: relative;
+        z-index: 2;
+        width: 260px;
+        max-width: 92vw;
+        height: 230px;
+        --vase-h: 118px;
+        --rim-overlap: 10px;
+        margin: 0 auto;
+        transform: translateY(-30px); /* Sube más el jarrón para que repose mejor en la composición */
+    }
+
+    /* el ramo es un punto de anclaje sin tamaño: todas las flores giran desde aquí,
+        como si nacieran del mismo lugar dentro del jarrón */
+    .ramo {
+        position: absolute;
+        left: 50%;
+        bottom: calc(var(--vase-h) - var(--rim-overlap));
+        width: 0;
+        height: 0;
+    }
+
+    .flor-bouquet {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        transform-origin: bottom center;
+    }
+    .flor-bouquet svg {
+        display: block;
+        width: 30px;
+        aspect-ratio: 87 / 180;
+    }
+    .flor-bouquet.flor-hoy svg {
+        width: 40px;
+        filter: drop-shadow(0 0 9px rgba(255,255,255,0.85));
+        animation: latir 2.6s ease-in-out infinite;
+    }
+    @keyframes latir {
+        0%, 100% { filter: drop-shadow(0 0 6px rgba(255,255,255,0.7)); }
+        50% { filter: drop-shadow(0 0 14px rgba(255,255,255,0.95)); }
+    }
+    @media (min-width: 768px) {
+        .flor-bouquet svg { width: 42px; }
+        .flor-bouquet.flor-hoy svg { width: 56px; }
+    }
+
+    /* jarrón */
+    .jarron {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        width: 108px;
+        height: var(--vase-h);
+        z-index: 100;
+        filter: drop-shadow(0 6px 8px rgba(0,0,0,0.18));
+    }
+    @media (min-width: 768px) {
+        .ramo-wrap { --vase-h: 150px; width: 320px; }
+        .jarron { width: 138px; }
+    }
+
+    /* ---------- LETRERO ---------- */
+    .cartel-wrap {
+        position: relative;
+        z-index: 4;
+        margin-bottom: -50px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform: rotate(-2deg);
+    }
+    .cartel-tabla {
+        background: #EADFC8;
+        border: 3px solid #8B6544;
+        border-radius: 10px;
+        padding: 12px 22px;
+        box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+        text-align: center;
+    }
+    .cartel-tabla p {
+        margin: 2px 0;
+        font-family: 'Patrick Hand', cursive;
+        color: #4A3728;
+    }
+    #texto-flores { font-size: 1.35rem; font-weight: 700; }
+    #texto-dias { font-size: 1.1rem; }
+    .cartel-poste {
+        width: 6px;
+        height: 50px; /* Alargado ligeramente para que clave bien en la nueva posición de la tierra */
+        background: #8B6544;
+        border-radius: 2px;
+    }
+</style>
+</head>
+<body>
+
+<div class="fondo-cielo">
+    <div class="sol"></div>
+    <div class="nube nube1"></div>
+    <div class="nube nube2"></div>
+    <div class="nube nube3"></div>
+    <div class="mariposa mariposa1">🦋</div>
+    <div class="mariposa mariposa2">🦋</div>
+
+    <svg class="colinas" viewBox="0 0 1200 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,160 C150,90 300,180 480,120 C650,65 800,150 1000,100 C1100,75 1150,110 1200,95 L1200,200 L0,200 Z" fill="#BFE3B0"/>
+        <path d="M0,180 C200,140 380,190 600,150 C800,115 950,175 1200,140 L1200,200 L0,200 Z" fill="#A7D89C" opacity="0.8"/>
+    </svg>
+</div>
+
+<div class="escena">
+    <div class="ramo-wrap">
+        <div id="ramo-contenedor" class="ramo"></div>
+
+        <svg class="jarron" viewBox="0 0 108 118" xmlns="http://www.w3.org/2000/svg">
+            <path d="M34,4 H74 L79,18 C100,32 97,86 82,104 C78,114 30,114 26,104
+                     C11,86 8,32 29,18 Z" fill="#EAD9C4" stroke="#4A3728" stroke-width="2.5"/>
+            <path d="M34,4 H74 L79,18 C82,24 84,30 84.5,36 C74,30 44,28 23.5,36
+                     C24,30 26,24 29,18 Z" fill="#DEC6A6" stroke="#4A3728" stroke-width="2"/>
+            <ellipse cx="42" cy="46" rx="6" ry="26" fill="#FFFFFF" opacity="0.35"/>
+            <circle cx="54" cy="12" r="7" fill="#F472B6" stroke="#4A3728" stroke-width="1.5"/>
+            <path d="M54,12 L40,6 M54,12 L40,18 M54,12 L44,-1" stroke="#F472B6" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </svg>
+    </div>
+
+    <div class="cartel-wrap">
+        <div class="cartel-tabla">
+            <p id="texto-flores"></p>
+            <p id="texto-dias"></p>
+        </div>
+        <div class="cartel-poste"></div>
+    </div>
+
+    <div class="suelo"></div>
+</div>
+
+<script>
+    // Paleta de colores para los pétalos
+    const coloresFlores = ["#F472B6", "#C084FC", "#F87171", "#FB923C", "#FACC15"];
+
+    const obtenerSvgCapullo = (color) => `
+        <svg viewBox="0 0 87 180" fill="none" class="w-12 h-auto md:w-16 md:h-auto" xmlns="http://www.w3.org/2000/svg">
+            <path d="M39.6547 3.83726C43.2385 -0.814151 45.669 -0.40597 49.8675 3.83726C70.3675 21.8372 74.8675 64.3373 41.3675 64.3373C14.2222 59.9809 20.1547 22.5 39.6547 3.83726Z" fill="${color}"/>
+            <path d="M39.6547 3.83726C43.2385 -0.814151 45.669 -0.40597 49.8675 3.83726M39.6547 3.83726L46.8675 12.8373M49.8675 3.83726C70.3675 21.8373 74.8675 64.3373 41.3675 64.3373C14.2222 59.9809 20.1547 22.5 39.6547 3.83726M49.8675 3.83726L46.8675 12.8373M46.8675 12.8373C55.292 40.7493 56.3156 54.5322 41.3675 64.3373" stroke="black"/>
+            <path d="M40.1547 162.5C17.3623 140.383 7.19005 124.685 0.654724 82C18.8269 92.8351 27.3434 103.25 40.1547 128V64H48.1547V110C57.6529 86.4077 73.6663 65.2051 87.1547 58.5C80.5026 107.754 70.6547 128 48.1547 156.5V162.5H40.1547Z" fill="#7AB676"/>
+            <path d="M48.1547 156.5V162.5H40.1547C17.3623 140.383 7.19005 124.685 0.654724 82C18.8269 92.8351 27.3434 103.25 40.1547 128M40.1547 162.5V128M40.1547 128V64H48.1547V110M48.1547 110C57.6529 86.4077 73.6663 65.2051 87.1547 58.5C80.5026 107.754 70.6547 128 48.1547 156.5M48.1547 110V156.5" stroke="black"/>
+        </svg>`;
+
+    const obtenerSvgAbierta = (color) => `
+        <svg viewBox="0 0 87 180" fill="none" class="w-12 h-auto md:w-16 md:h-auto" xmlns="http://www.w3.org/2000/svg">
+            <path d="M39.6375 178.522V171.522C20.2956 154.914 5.13747 111.522 0.637466 72.5224C19.5536 87.9003 27.7702 99.4641 39.6375 123.522V69.5224H47.1375L47.6375 124.022C59.833 98.9233 68.2489 88.7588 85.6375 76.5224C77.0269 134.998 68.6133 150.657 47.8875 151.272L48.0962 174.022L48.1375 178.522H39.6375Z" fill="#7AB676"/>
+            <path d="M47.6375 124.022L47.8875 151.272L48.0962 174.022L48.1375 178.522H39.6375V171.522M39.6375 171.522C20.2956 154.914 5.13747 111.522 0.637466 72.5224C19.5536 87.9003 27.7702 99.4641 39.6375 123.522M39.6375 171.522V123.522M39.6375 123.522V69.5224H47.1375L47.6375 124.022M47.6375 124.022C59.833 98.9233 68.2489 88.7588 85.6375 76.5224C77.0269 134.998 68.6133 150.657 47.8875 151.272" stroke="black"/>
+            <path d="M48.1375 173.022V151.022C60.0964 126.427 68.63 118.086 86.1375 110.022C76.5158 148.481 67.2571 159.783 48.1375 173.022Z" fill="#7AB676" stroke="black"/>
+            <path d="M77.1375 12.5224V23.0224L63.1375 30.5224L55.1375 14.5224C59.146 11.179 62.0536 9.52124 68.6375 7.0224C74.7358 4.83874 76.7905 5.74155 77.1375 12.5224Z" fill="${color}" stroke="black"/>
+            <path d="M10.1375 13.0223V26.5223L25.1375 30.5223L33.1375 15.5223C27.5491 10.377 24.2776 8.42457 18.1375 7.02235C12.0834 5.51751 10.4998 7.05193 10.1375 13.0223Z" fill="${color}" stroke="black"/>
+            <path d="M36.1375 4.02234C31.6375 9.52231 20.6375 29.6223 20.6375 30.0223L19.6375 43.5224L45.1375 59.0224L74.6375 34.5224L51.1375 4.02234C47.6375 -0.477643 40.1375 -0.86652 36.1375 4.02234Z" fill="${color}" stroke="black"/>
+            <path d="M15.1375 21.5223C39.6375 32.5224 45.1198 50.4234 44.6375 72.5223H39.1375C31.6375 72.5223 7.24251 69.5994 5.13747 26.5223C5.67486 20.1413 9.13747 18.8284 15.1375 21.5223Z" fill="${color}" stroke="black"/>
+            <path d="M83.1375 27.5224C83.1375 47.0224 71.6071 73.0832 45.1375 72.5224C38.9828 56.7432 46.2332 32.0441 76.1375 19.5224C81.6375 18.0224 83.2729 20.9464 83.1375 27.5224Z" fill="${color}" stroke="black"/>
+        </svg>`;
+
+    const FECHA_INICIO = new Date('2026-08-17T00:00:00');
+    const FECHA_OBJETIVO = new Date('2026-10-01T00:00:00');
+
+    // Pseudoaleatorio determinista: mismo índice siempre da el mismo resultado,
+    // así el jardín no "salta" cada vez que recargas la página.
+    function seededRandom(seed) {
+        const x = Math.sin(seed * 99991) * 10000;
+        return x - Math.floor(x);
+    }
+
+    function obtenerColorGuardado(indiceDia) {
+        let coloresGuardados = JSON.parse(localStorage.getItem('jardin_colores_flores') || '{}');
+        if (coloresGuardados[indiceDia]) {
+            return coloresGuardados[indiceDia];
+        }
+        let colorAleatorio = coloresFlores[Math.floor(Math.random() * coloresFlores.length)];
+        coloresGuardados[indiceDia] = colorAleatorio;
+        localStorage.setItem('jardin_colores_flores', JSON.stringify(coloresGuardados));
+        return colorAleatorio;
+    }
+
+    // Cuántas flores como máximo se muestran en el ramo a la vez.
+    // Así el ramo siempre se ve lleno y bonito, sin importar si van 5 días o 500:
+    // cuando se pasa este número, sigue mostrando las más recientes, mientras
+    // el conteo total real sigue creciendo en el letrero.
+    const MAX_VISIBLE = 36;
+
+    function plantarJardin() {
+        const hoyCompleto = new Date();
+        const horaActual = hoyCompleto.getHours();
+
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
+        const fechaInicio = new Date(FECHA_INICIO);
+        fechaInicio.setHours(0, 0, 0, 0);
+
+        const diferenciaMs = hoy - fechaInicio;
+        let diasPasados = Math.floor(diferenciaMs / (1000 * 60 * 60 * 24));
+        if (diasPasados < 0) diasPasados = 0;
+
+        const difObjetivoMs = FECHA_OBJETIVO - hoy;
+        let diasFaltantes = Math.ceil(difObjetivoMs / (1000 * 60 * 60 * 24));
+        if (diasFaltantes < 0) diasFaltantes = 0;
+
+        const totalFlores = diasPasados + 1;
+        const contenedor = document.getElementById('ramo-contenedor');
+        contenedor.innerHTML = '';
+
+        // Ventana de flores visibles: las N más recientes (la más vieja visible primero,
+        // la de hoy al final), para que el ramo nunca se vea sobrecargado.
+        const N = Math.min(totalFlores, MAX_VISIBLE);
+        const startIdx = totalFlores - N;
+
+        // Entre más flores tenga el ramo, más se abre el abanico (día 1 = un solo
+        // tallo al centro; ramo lleno = abanico amplio).
+        const spreadMin = 8, spreadMax = 60;
+        const spread = spreadMin + (spreadMax - spreadMin) * Math.min(N / MAX_VISIBLE, 1);
+
+        for (let j = 0; j < N; j++) {
+            const dayIndex = startIdx + j;
+            const esHoy = dayIndex === totalFlores - 1;
+            let elementoHtml;
+
+            if (esHoy) {
+                const colorHoy = obtenerColorGuardado(dayIndex);
+                elementoHtml = horaActual >= 16
+                    ? obtenerSvgAbierta(colorHoy)
+                    : obtenerSvgCapullo(colorHoy);
+            } else {
+                const colorPasado = obtenerColorGuardado(dayIndex);
+                elementoHtml = obtenerSvgAbierta(colorPasado);
+            }
+
+            const anguloBase = N > 1 ? (-spread + j * (2 * spread / (N - 1))) : 0;
+            const jitterAngulo = (seededRandom(dayIndex * 7 + 3) - 0.5) * 6;
+            const angulo = (anguloBase + jitterAngulo).toFixed(1);
+            const escala = esHoy
+                ? 1
+                : (0.86 + seededRandom(dayIndex * 13 + 9) * 0.26).toFixed(2);
+
+            const flor = document.createElement('div');
+            flor.className = 'flor-bouquet' + (esHoy ? ' flor-hoy' : '');
+            flor.style.transform = `translateX(-50%) rotate(${angulo}deg) scale(${escala})`;
+            flor.style.zIndex = j;
+            flor.innerHTML = elementoHtml;
+            contenedor.appendChild(flor);
+        }
+
+        document.getElementById('texto-flores').innerText =
+            `🌷 ${totalFlores} flor${totalFlores === 1 ? '' : 'es'} en tu ramo`;
+        document.getElementById('texto-dias').innerText =
+            diasFaltantes > 0 ? `Faltan ${diasFaltantes} días para vernos` : '¡Ya casi es el día! 💌';
+    }
+
+    plantarJardin();
+</script>
+</body>
+</html>
